@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>PulseDeck</title>
+<meta name="description" content="DJ-App für PC, iPad und iPhone">
+<meta name="theme-color" content="#1b1c1f">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="PulseDeck">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/icon-180.png">
+<link rel="stylesheet" href="styles.css">
+<script type="module" src="js/app.js"></script>
+</head>
+<body data-view="music">
+<header id="top">
+  <h1>PULSE<b>DECK</b></h1>
+  <div class="mm" title="Master-Pegel"><i id="masterMeter"></i></div>
+  <button type="button" id="rec" class="key" title="Mix aufnehmen"><i></i><span id="recTime">REC</span></button>
+  <button type="button" id="midiBtn" class="key" title="DJ-Pult verbinden">DJ-PULT</button>
+  <button type="button" id="gear" class="key">EINSTELLUNGEN</button>
+</header>
+
+<section id="waves" aria-label="Wellenformen">
+  <canvas id="waveA"></canvas>
+  <canvas id="waveB"></canvas>
+</section>
+
+<main id="console">
+  <section id="deckA" class="deck A" aria-label="Deck A"></section>
+  <section id="mixer" aria-label="Mixer"></section>
+  <section id="deckB" class="deck B" aria-label="Deck B"></section>
+</main>
+
+<div id="bottom">
+  <nav id="sources" aria-label="Musikquellen"></nav>
+  <section id="browser" aria-label="Musik">
+    <div class="tools">
+      <input id="search" type="search" aria-label="Suchen" autocomplete="off">
+      <span id="count"></span>
+      <span id="localTools">
+        <button type="button" id="addFiles" class="key wide">Musik hinzufügen</button>
+        <button type="button" id="addFolder" class="key wide">Ordner</button>
+      </span>
+      <input id="files" type="file" multiple hidden accept="audio/*,.mp3,.m4a,.aac,.wav,.flac,.ogg,.opus,.aif,.aiff">
+      <input id="folder" type="file" webkitdirectory multiple hidden>
+    </div>
+    <div class="scroll">
+      <table id="list"><thead id="thead"></thead><tbody id="tbody"></tbody></table>
+      <div id="empty" hidden></div>
+      <div id="more"></div>
+    </div>
+    <div id="spbar" hidden></div>
+  </section>
+  <aside id="sampler" aria-label="Sampler"></aside>
+</div>
+
+<nav id="nav" aria-label="Ansicht">
+  <button type="button" data-view="A" class="A">DECK A</button>
+  <button type="button" data-view="mixer">MIXER</button>
+  <button type="button" data-view="B" class="B">DECK B</button>
+  <button type="button" data-view="sampler">SAMPLER</button>
+  <button type="button" data-view="music">MUSIK</button>
+</nav>
+
+<dialog id="settings" aria-labelledby="setTitle">
+  <header><h2 id="setTitle">Einstellungen</h2><button type="button" id="closeSettings" class="key wide">Fertig</button></header>
+  <section id="set-midi">
+    <h3>DJ-Pult</h3>
+    <p id="midiState"></p>
+    <button type="button" id="midiConnect" class="key wide on">Pult verbinden</button>
+    <div id="midiMap">
+      <p class="hint">Pioneer DDJ-400 und DDJ-FLX4 sind vorbelegt. Bei anderen Pulten: „Lernen“ antippen und das Element am Pult bewegen. Letztes Signal: <code id="midiLast">–</code></p>
+      <div class="row"><select id="midiGroup" aria-label="Bereich"></select><button type="button" id="midiReset" class="key wide">Belegung zurücksetzen</button></div>
+      <div id="midiRows"></div>
+    </div>
+  </section>
+  <section>
+    <h3>Ton und Kopfhörer</h3>
+    <label class="row">Vorhören
+      <select id="route">
+        <option value="off">Aus (nur Lautsprecher)</option>
+        <option value="split">Y-Kabel: links Lautsprecher, rechts Kopfhörer</option>
+        <option value="quad">DJ-Pult: Ausgang 1/2 Lautsprecher, 3/4 Kopfhörer</option>
+      </select>
+    </label>
+    <div class="row"><button type="button" id="sinkScan" class="key wide">Ausgabegerät wählen</button>
+      <label id="sinkRow" hidden><select id="sink" aria-label="Ausgabegerät"></select></label></div>
+    <p class="hint">Für die Gerätenamen fragt der Browser nach dem Mikrofon. Es wird nichts aufgenommen.</p>
+  </section>
+  <section id="set-spotify">
+    <h3>Spotify</h3>
+    <p id="spState"></p>
+    <ol class="hint">
+      <li>Auf <a href="https://developer.spotify.com/dashboard" target="_blank" rel="noopener">developer.spotify.com/dashboard</a> anmelden und „Create app“ wählen (Premium nötig).</li>
+      <li>Als Redirect URI genau das eintragen: <code id="spRedirect"></code></li>
+      <li>„Web API“ und „Web Playback SDK“ ankreuzen, speichern, die Client ID hierher kopieren.</li>
+    </ol>
+    <div class="row"><input id="spClient" type="text" placeholder="Client ID" aria-label="Spotify Client ID" autocomplete="off" spellcheck="false">
+      <button type="button" id="spLogin" class="key wide sp">Mit Spotify verbinden</button>
+      <button type="button" id="spLogout" class="key wide">Trennen</button></div>
+    <p class="hint">Spotify-Titel spielen im Spotify-Player, nicht auf den Decks. Spotify gibt fremden Apps keinen Ton zum Mixen frei und verbietet das Überblenden.</p>
+  </section>
+  <section>
+    <h3>Tastatur</h3>
+    <p class="hint">Deck A: Q Cue, W Play, E Sync, R Loop, 1–4 Hot Cues. Deck B: U Cue, I Play, O Sync, P Loop, 7–0 Hot Cues. Pfeile ◀ ▶ Crossfader, ▲ ▼ Liste, Umschalt + ◀ ▶ lädt auf Deck A oder B. Mausrad über der Wellenform zoomt.</p>
+  </section>
+</dialog>
+<div id="toasts" aria-live="polite"></div>
+</body>
+</html>
